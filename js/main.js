@@ -119,7 +119,13 @@ bus.on('scene:lightning', d => setTimeout(() => g(mods.sound, 'play', 'thunder')
 
 (async () => {
   const sceneMod = await load('./scene/scene.js');
-  try { mods.scene = (await withTimeout(Promise.resolve(sceneMod?.createScene?.(document.getElementById('scene-root'))), 15000)) || null; } catch (e) { console.error('[main] createScene threw', e); }
+  const root = document.getElementById('scene-root');
+  try { mods.scene = (await withTimeout(Promise.resolve(sceneMod?.createScene?.(root)), 15000)) || null; } catch (e) { console.error('[main] createScene threw', e); }
+  // No WebGL (hardware acceleration off / GPU blocklisted) or pixi failed to load → 2D canvas port instead of a black screen.
+  if (!mods.scene) {
+    const fbMod = await load('./scene/fallback2d.js');
+    try { root?.replaceChildren(); mods.scene = fbMod?.createFallbackScene?.(root) || null; console.info('[main] using 2D fallback scene'); } catch (e) { console.error('[main] fallback scene threw', e); }
+  }
   g(mods.scene, 'setMode', game.state.screen === 'tutorial' ? 'title' : game.state.screen);
 })();
 

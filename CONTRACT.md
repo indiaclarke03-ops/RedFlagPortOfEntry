@@ -129,6 +129,10 @@ scene.shipDepart(shipId, outcome);    // 'approve' sails off | 'detain' red beac
 scene.setTension(0..1);               // rain intensity, alarm-light frequency
 scene.alarm();                        // red sweep across the port
 ```
+`js/scene/fallback2d.js` exports `createFallbackScene(rootEl)` with the same API on a plain 2D canvas.
+`main.js` uses it when the Pixi scene can't start (no WebGL, e.g. hardware acceleration off, or pixi failed to load),
+so the port is never just a black screen. Keep both in step when the scene API changes.
+Third-party libraries (pixi.js, pixi-filters, gsap, howler) are vendored in `vendor/`, not loaded from a CDN.
 `js/fx/fx.js` (DOM + GSAP into #fx-root, plus applies to given elements):
 ```js
 fx.slideInPaper(el); fx.slideOutPaper(el, outcome);
